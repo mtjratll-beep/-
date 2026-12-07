@@ -5,6 +5,18 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.uid == '395R8tASSjVRgm1x1qqnXTyN2tI3';
     }
+    // الإعجابات: القراءة متاحة لعرض العدد، والزائر يستطيع إنشاء إعجاب صالح فقط
+    match /mediaLikes/{likeId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['mediaId', 'createdAt'])
+        && request.resource.data.mediaId is string
+        && request.resource.data.mediaId.size() > 0
+        && request.resource.data.mediaId.size() < 150
+        && request.resource.data.createdAt is int;
+      allow update, delete: if isAdmin();
+    }
+    // الإعلانات المتحركة يديرها المدير فقط
+    match /promotions/{document=**} { allow read: if true; allow write: if isAdmin(); }
     match /media/{document=**} { allow read: if true; allow write: if isAdmin(); }
     match /packages/{document=**} { allow read: if true; allow write: if isAdmin(); }
     match /settings/{document=**} { allow read: if true; allow write: if isAdmin(); }
