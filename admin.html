@@ -37,7 +37,7 @@ import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://ww
 const firebaseConfig={apiKey:"AIzaSyB_Oo72-AoKIZpm3lKjQMxoIiuC06tCVqs",authDomain:"prince-photographynawaf.firebaseapp.com",projectId:"prince-photographynawaf",storageBucket:"prince-photographynawaf.firebasestorage.app",messagingSenderId:"1012283479639",appId:"1:1012283479639:web:c95a9380ace1dac3807512",measurementId:"G-Y33VGFTBHH"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);
 // Cloudinary unsigned upload configuration
-const CLOUDINARY_CLOUD_NAME="ikybmg62";
+const CLOUDINARY_CLOUD_NAME="jkybmg62";
 const CLOUDINARY_UPLOAD_PRESET="prince_upload_2026";
 let editingPackageId=null;
 async function loadWhatsapp(){try{const snap=await getDoc(doc(db,"settings","contact"));if(snap.exists())$("whatsappNumber").value=snap.data().whatsapp||""}catch(e){$("whatsappMsg").textContent="تعذر تحميل الرقم المحفوظ."}}
