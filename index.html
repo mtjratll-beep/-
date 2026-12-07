@@ -85,6 +85,43 @@ header{direction:ltr}
 header .language-picker{order:1;margin-inline:0 12px;direction:rtl}
 header .brand{order:3;margin-left:auto;direction:rtl}
 header>a:not(.brand){order:2}
+
+/* Compact non-blocking Prince install card: bottom-right */
+#princeInstallOverlay{
+ position:fixed;right:12px;bottom:108px;left:auto;top:auto;z-index:99999;
+ display:none;align-items:flex-end;justify-content:flex-end;padding:0;
+ background:transparent;backdrop-filter:none;pointer-events:none
+}
+#princeInstallOverlay.show{display:flex}
+#princeInstallCard{
+ width:min(310px,calc(100vw - 24px));display:grid;grid-template-columns:42px 1fr;
+ grid-template-rows:auto auto;column-gap:10px;align-items:center;
+ background:rgba(17,21,27,.97);border:1px solid #b99a50;border-radius:14px;
+ padding:10px 11px;text-align:right;box-shadow:0 8px 28px #0009;
+ color:#f5f5f5;direction:rtl;pointer-events:auto
+}
+#princeInstallCard img{
+ grid-column:1;grid-row:1 / span 2;width:42px;height:42px;object-fit:cover;
+ border-radius:9px;border:1px solid #c8a95c;background:#050607
+}
+#princeInstallCard h2{grid-column:2;grid-row:1;font-size:13px;line-height:1.35;margin:0 0 3px;color:#f1d27c}
+#princeInstallCard p{grid-column:2;grid-row:2;font-size:10px;line-height:1.4;color:#c5cbd2;margin:0}
+#princeInstallActions{
+ grid-column:1 / -1;grid-row:3;display:flex;gap:7px;justify-content:flex-start;
+ align-items:center;margin-top:8px
+}
+#princeInstallActions button{border:0;border-radius:8px;padding:7px 11px;font:700 12px inherit;cursor:pointer}
+#princeInstallNow{background:linear-gradient(135deg,#e9cb75,#b58a32);color:#17130a;min-width:0}
+#princeInstallSkip{background:#252b33;color:#e8ebef;min-width:0;padding-inline:12px!important}
+#princeInstallHint{display:none!important}
+@media(max-width:420px){
+ #princeInstallOverlay{right:9px;bottom:105px}
+ #princeInstallCard{width:min(285px,calc(100vw - 18px));padding:9px 10px}
+ #princeInstallCard img{width:38px;height:38px}
+ #princeInstallCard h2{font-size:12px}
+ #princeInstallCard p{font-size:9px}
+ #princeInstallActions button{font-size:11px;padding:6px 9px}
+}
 </style><style>.language-picker{display:flex;align-items:center;gap:6px;margin-inline-start:auto;margin-inline-end:12px;flex-shrink:0}.language-picker label{font-size:12px;color:#cbd2dc}.language-picker select{background:#141a22;color:#f5f5f5;border:1px solid #6d7888;border-radius:9px;padding:8px 10px;font:inherit;max-width:125px}.language-picker select:focus{outline:2px solid #d4b66a}@media(max-width:520px){.language-picker{margin-inline:4px}.language-picker label{display:none}.language-picker select{max-width:105px;padding:7px 5px;font-size:12px}}</style>
 <style>
 /* زر الإعجاب: أسفل يسار بطاقة العمل، واضح مع حركة عند الضغط */
@@ -128,6 +165,38 @@ header>a:not(.brand){order:2}
   #galleryGrid>.card .like-btn b{font-size:13px}
 }
 </style>
+
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="برنس للتصوير">
+<meta name="application-name" content="برنس للتصوير">
+
+
+<script>
+/* عند تشغيل تطبيق برنس من أيقونة الهاتف، ابدأ دائماً من أعلى الصفحة */
+(function(){
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch(e) {}
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  function goToTop(){
+    if (!isStandalone()) return;
+    try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }
+  window.addEventListener('pageshow', function(){
+    goToTop();
+    requestAnimationFrame(goToTop);
+    setTimeout(goToTop, 100);
+    setTimeout(goToTop, 400);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goToTop, {once:true});
+  else goToTop();
+})();
+</script>
 
 </head>
 <body>
@@ -198,4 +267,18 @@ try{const contactSnap=await getDoc(doc(getFirestore(),"settings","contact"));if(
  const observer=new MutationObserver(()=>{if(window.__princeLangBusy)return;window.__princeLangBusy=true;const lang=document.documentElement.lang==='zh-CN'?'zh':document.documentElement.lang;requestAnimationFrame(()=>{setLanguage(lang);window.__princeLangBusy=false})});
  setLanguage(saved);observer.observe(document.body,{childList:true,subtree:true});
 })();
-</script></body></html>
+</script>
+<div id="princeInstallOverlay" role="region" aria-label="تثبيت تطبيق برنس">
+ <div id="princeInstallCard">
+  <img src="./icon-192.png" alt="شعار برنس للتصوير">
+  <h2 id="princeInstallTitle">برنس للتصوير فوتوغرافي</h2>
+  <p>ثبّت التطبيق للوصول السريع إلى الموقع.</p>
+  <div id="princeInstallActions"><button id="princeInstallNow" type="button">تثبيت التطبيق</button><button id="princeInstallSkip" type="button">تخطي</button></div>
+  <p id="princeInstallHint">إذا لم يظهر التثبيت تلقائياً، افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية».</p>
+ </div>
+</div>
+<script>
+(()=>{const overlay=document.getElementById('princeInstallOverlay'),btn=document.getElementById('princeInstallNow'),skip=document.getElementById('princeInstallSkip'),hint=document.getElementById('princeInstallHint');if(!overlay||!btn||!skip)return;let promptEvent=null;const isInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;const wasSkipped=()=>{try{return sessionStorage.getItem('princeInstallSkipped')==='1'}catch(e){return false}};const show=()=>{if(!isInstalled()&&!wasSkipped())overlay.classList.add('show')};const hide=()=>overlay.classList.remove('show');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;setTimeout(show,900)});window.addEventListener('appinstalled',()=>{promptEvent=null;hide();try{localStorage.setItem('princeAppInstalled','1')}catch(e){}});btn.addEventListener('click',async()=>{if(promptEvent){promptEvent.prompt();const choice=await promptEvent.userChoice;promptEvent=null;if(choice&&choice.outcome==='accepted')hide()}else{hint.style.display='block';btn.textContent='طريقة التثبيت'}});skip.addEventListener('click',()=>{try{sessionStorage.setItem('princeInstallSkipped','1')}catch(e){}hide()});if(isInstalled())hide();else setTimeout(show,1800);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA:',e)))})();
+</script>
+
+</body></html>
